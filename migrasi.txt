@@ -1,0 +1,497 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->rememberToken();
+            $table->timestamps();
+        });
+
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('users');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('sessions');
+    }
+};
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('cache', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->bigInteger('expiration')->index();
+        });
+
+        Schema::create('cache_locks', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->string('owner');
+            $table->bigInteger('expiration')->index();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('cache');
+        Schema::dropIfExists('cache_locks');
+    }
+};
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('queue')->index();
+            $table->longText('payload');
+            $table->unsignedSmallInteger('attempts');
+            $table->unsignedInteger('reserved_at')->nullable();
+            $table->unsignedInteger('available_at');
+            $table->unsignedInteger('created_at');
+        });
+
+        Schema::create('job_batches', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->string('name');
+            $table->integer('total_jobs');
+            $table->integer('pending_jobs');
+            $table->integer('failed_jobs');
+            $table->longText('failed_job_ids');
+            $table->mediumText('options')->nullable();
+            $table->integer('cancelled_at')->nullable();
+            $table->integer('created_at');
+            $table->integer('finished_at')->nullable();
+        });
+
+        Schema::create('failed_jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('uuid')->unique();
+            $table->string('connection');
+            $table->string('queue');
+            $table->longText('payload');
+            $table->longText('exception');
+            $table->timestamp('failed_at')->useCurrent();
+
+            $table->index(['connection', 'queue', 'failed_at']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('jobs');
+        Schema::dropIfExists('job_batches');
+        Schema::dropIfExists('failed_jobs');
+    }
+};
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('personal_access_tokens', function (Blueprint $table) {
+            $table->id();
+            $table->morphs('tokenable');
+            $table->text('name');
+            $table->string('token', 64)->unique();
+            $table->text('abilities')->nullable();
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamp('expires_at')->nullable()->index();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('personal_access_tokens');
+    }
+};
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('fraksis', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama');
+            $table->timestamps();
+        });
+
+        Schema::create('dapils', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama');
+            $table->text('wilayah')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('komisis', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama');
+            $table->timestamps();
+        });
+
+        Schema::create('anggotas', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama');
+            $table->string('jabatan')->default('Anggota');
+            $table->foreignId('fraksi_id')->nullable()->constrained('fraksis')->nullOnDelete();
+            $table->foreignId('dapil_id')->nullable()->constrained('dapils')->nullOnDelete();
+            $table->foreignId('komisi_id')->nullable()->constrained('komisis')->nullOnDelete();
+            $table->timestamps();
+        });
+
+        Schema::create('informasis', function (Blueprint $table) {
+            $table->id();
+            $table->string('judul');
+            $table->string('kategori')->default('pengumuman'); // pengumuman | agenda
+            $table->text('isi');
+            $table->date('tanggal');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('informasis');
+        Schema::dropIfExists('anggotas');
+        Schema::dropIfExists('komisis');
+        Schema::dropIfExists('dapils');
+        Schema::dropIfExists('fraksis');
+    }
+};<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->string('username')->nullable()->unique()->after('nama');
+            $table->string('password')->nullable()->after('username');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->dropUnique(['username']);
+            $table->dropColumn(['username', 'password']);
+        });
+    }
+};<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->string('kode_aktivasi')->nullable()->unique()->after('password');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->dropUnique(['kode_aktivasi']);
+            $table->dropColumn('kode_aktivasi');
+        });
+    }
+};<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            //
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            //
+        });
+    }
+};
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->string('role')->default('anggota');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->dropColumn('role');
+        });
+    }
+};<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->string('email')->nullable()->unique();
+            $table->string('nomor_anggota')->nullable()->unique();
+            $table->string('jenis_pengguna')->default('anggota');
+            $table->string('status')->default('aktif');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->dropColumn(['email', 'nomor_anggota', 'jenis_pengguna', 'status']);
+        });
+    }
+};<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            // Ketua / Wakil Ketua / Sekretaris / Anggota di dalam fraksinya
+            $table->string('jabatan_fraksi')->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->dropColumn('jabatan_fraksi');
+        });
+    }
+};<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->string('nomor_anggota', 30)->nullable()->change();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->string('nomor_anggota', 30)->nullable(false)->change();
+        });
+    }
+};<?php
+
+use App\Models\Anggota;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('chat_messages', function (Blueprint $table) {
+            $table->id();
+            // user_id berisi id Anggota (yang login lewat Sanctum)
+            $table->foreignId('user_id')
+                ->constrained((new Anggota)->getTable())
+                ->cascadeOnDelete();
+            $table->enum('role', ['user', 'bot']);
+            $table->text('message');
+            $table->timestamps();
+            $table->index(['user_id', 'created_at']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('chat_messages');
+    }
+};<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('informasis', function (Blueprint $table) {
+            $table->string('sumber_url')->nullable()->unique();
+            $table->string('gambar_url')->nullable();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('informasis', function (Blueprint $table) {
+            $table->dropUnique(['sumber_url']);
+            $table->dropColumn(['sumber_url', 'gambar_url']);
+        });
+    }
+};<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->string('foto')->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('anggotas', function (Blueprint $table) {
+            $table->dropColumn('foto');
+        });
+    }
+};<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('reset_password_otps', function (Blueprint $table) {
+            $table->id();
+            $table->string('email', 150)->index();
+            $table->string('otp_hash');
+            $table->unsignedTinyInteger('percobaan')->default(0);
+            $table->timestamp('kedaluwarsa_pada');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('reset_password_otps');
+    }
+};

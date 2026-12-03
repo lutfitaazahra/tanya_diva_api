@@ -1,0 +1,37 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ChatbotController;
+use App\Http\Controllers\Api\InformasiController;
+use App\Http\Controllers\Api\PasswordResetController;
+use App\Http\Controllers\Api\ProfilController;
+use App\Http\Controllers\ChatHistoryController;
+use Illuminate\Support\Facades\Route;
+
+// Tanpa login
+Route::get('/opsi', [AuthController::class, 'opsi'])->middleware('throttle:60,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/aktivasi', [AuthController::class, 'aktivasi'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+// Informasi DPRD (publik, bisa dilihat tanpa login)
+Route::get('/informasi', [InformasiController::class, 'index'])->middleware('throttle:60,1');
+Route::get('/informasi/{id}', [InformasiController::class, 'show'])->middleware('throttle:60,1');
+
+// Lupa kata sandi (kode OTP lewat email)
+Route::post('/lupa-password', [PasswordResetController::class, 'kirimOtp'])->middleware('throttle:3,1');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1');
+
+// Wajib login
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::put('/profil', [ProfilController::class, 'update']);
+    Route::post('/profil/foto', [ProfilController::class, 'uploadFoto']);
+    Route::delete('/profil/foto', [ProfilController::class, 'hapusFoto']);
+
+    Route::post('/chatbot', [ChatbotController::class, 'tanya']);
+    Route::get('/chat/history', [ChatHistoryController::class, 'index']);
+    Route::delete('/chat/history', [ChatHistoryController::class, 'destroy']);
+});

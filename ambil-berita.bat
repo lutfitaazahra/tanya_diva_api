@@ -1,0 +1,4 @@
+@echo off
+cd /d C:\Users\DELL\Documents\tanya-diva-api
+"C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64\php.exe" artisan setwan:ambil --halaman=2
+pause
