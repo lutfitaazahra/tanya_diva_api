@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 // Tanpa login
 Route::get('/opsi', [AuthController::class, 'opsi'])->middleware('throttle:60,1');
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1,register');
 Route::post('/aktivasi', [AuthController::class, 'aktivasi'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
@@ -30,15 +30,15 @@ Route::get('/kode-uji', function (Request $request) {
     ]);
 
     return response()->json(['kode' => $kode->kode]);
-})->middleware('throttle:5,1');
+})->middleware('throttle:30,1,kode-uji');
 
 // Informasi DPRD (publik, bisa dilihat tanpa login)
 Route::get('/informasi', [InformasiController::class, 'index'])->middleware('throttle:60,1');
 Route::get('/informasi/{id}', [InformasiController::class, 'show'])->middleware('throttle:60,1');
 
 // Lupa kata sandi (kode OTP lewat email)
-Route::post('/lupa-password', [PasswordResetController::class, 'kirimOtp'])->middleware('throttle:3,1');
-Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1');
+Route::post('/lupa-password', [PasswordResetController::class, 'kirimOtp'])->middleware('throttle:3,1,lupa');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1,reset');
 
 // Scraping berita Setwan (dipanggil layanan cron luar).
 // Hanya jalan kalau kode di alamat cocok dengan CRON_TOKEN; selain itu 404.
@@ -57,7 +57,7 @@ Route::get('/cron/ambil-berita/{token}', function (string $token) {
         'kode' => $kode,
         'output' => trim(Artisan::output()),
     ]);
-})->middleware('throttle:6,1');
+})->middleware('throttle:6,1,cron');
 
 // Wajib login
 Route::middleware('auth:sanctum')->group(function () {
