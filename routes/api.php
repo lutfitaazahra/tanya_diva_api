@@ -26,7 +26,7 @@ Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middl
 // Scraping berita Setwan (dipanggil layanan cron luar tiap pagi).
 // Hanya jalan kalau kode di alamat cocok dengan CRON_TOKEN; selain itu 404.
 Route::get('/cron/ambil-berita/{token}', function (string $token) {
-    $rahasia = (string) env('CRON_TOKEN');
+    $rahasia = (string) config('services.cron.token');
 
     if ($rahasia === '' || ! hash_equals($rahasia, $token)) {
         abort(404);
