@@ -32,6 +32,6 @@ return [
         'token' => env('CRON_TOKEN'),
     ],
 
-    'kode_uji' => env('KODE_UJI', false),
+    'kode_uji' => true, // UBAH jadi false sebelum rilis
 
 ];
