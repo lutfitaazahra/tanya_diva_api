@@ -25,25 +25,50 @@ class AuthController extends Controller
     }
 
     // Pendaftaran mandiri dengan kode akses sekali pakai (1 kode = 1 pegawai)
+    // Isian form dibedakan per jenis pengguna: staf, anggota, pimpinan
     public function register(Request $request)
     {
-        $request->validate([
+        $jenis = $request->input('jenis_pengguna');
+
+        // Aturan yang sama untuk semua jenis pengguna
+        $rules = [
             'kode_akses'     => 'required|string|max:20',
-            'jenis_pengguna' => 'required|in:anggota,staf',
+            'jenis_pengguna' => 'required|in:staf,anggota,pimpinan',
             'nama'           => 'required|string|max:150',
-            'jabatan'        => 'nullable|in:Anggota,Wakil Ketua,Ketua',
-            'fraksi_id'      => 'nullable|exists:fraksis,id',
-            'komisi_id'      => 'nullable|exists:komisis,id',
-            'dapil_id'       => 'nullable|exists:dapils,id',
+            // Email biasa/pribadi (tidak dibatasi domain kedinasan)
             'email'          => 'required|email|max:150|unique:anggotas,email|unique:anggotas,username',
             'password'       => 'required|string|min:8',
             'setuju'         => 'accepted',
             'foto'           => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-        ], [
+        ];
+
+        // Aturan tambahan sesuai jenis pengguna
+        if ($jenis === 'staf') {
+            $rules['bagian'] = 'required|string|max:100';
+        } elseif ($jenis === 'anggota') {
+            $rules['fraksi_id'] = 'required|exists:fraksis,id';
+            $rules['komisi_id'] = 'required|exists:komisis,id';
+            $rules['dapil_id']  = 'required|exists:dapils,id';
+        } elseif ($jenis === 'pimpinan') {
+            $rules['jabatan']   = 'required|in:Wakil Ketua,Ketua';
+            $rules['fraksi_id'] = 'required|exists:fraksis,id';
+            $rules['dapil_id']  = 'required|exists:dapils,id';
+        }
+
+        $request->validate($rules, [
             'kode_akses.required'     => 'Kode akses wajib diisi.',
             'jenis_pengguna.required' => 'Pilih jenis pengguna.',
+            'jenis_pengguna.in'       => 'Jenis pengguna tidak valid.',
             'nama.required'           => 'Nama lengkap wajib diisi.',
+            'bagian.required'         => 'Bagian/bidang wajib diisi.',
+            'jabatan.required'        => 'Jabatan wajib dipilih.',
             'jabatan.in'              => 'Jabatan tidak valid.',
+            'fraksi_id.required'      => 'Fraksi wajib dipilih.',
+            'fraksi_id.exists'        => 'Fraksi tidak valid.',
+            'komisi_id.required'      => 'Komisi wajib dipilih.',
+            'komisi_id.exists'        => 'Komisi tidak valid.',
+            'dapil_id.required'       => 'Dapil wajib dipilih.',
+            'dapil_id.exists'         => 'Dapil tidak valid.',
             'email.required'          => 'Email wajib diisi.',
             'email.email'             => 'Format email tidak valid.',
             'email.unique'            => 'Email sudah terdaftar.',
@@ -55,12 +80,11 @@ class AuthController extends Controller
             'foto.max'                => 'Ukuran foto maksimal 2 MB.',
         ]);
 
-        $email    = strtolower(trim($request->email));
-        $staf     = $request->jenis_pengguna === 'staf';
+        $email     = strtolower(trim($request->email));
         $kodeInput = strtoupper(trim($request->kode_akses));
 
         // Semua dalam satu transaksi: kalau ada yang gagal, kode tidak ikut terkunci
-        return DB::transaction(function () use ($request, $email, $staf, $kodeInput) {
+        return DB::transaction(function () use ($request, $email, $kodeInput, $jenis) {
             // lockForUpdate mencegah 2 orang memakai kode yang sama bersamaan
             $kode = KodeAkses::where('kode', $kodeInput)
                 ->lockForUpdate()
@@ -80,6 +104,14 @@ class AuthController extends Controller
                 );
             }
 
+            // BARU: jenis kode harus sama dengan jenis pengguna yang dipilih di form
+            if ($kode->jenis !== $jenis) {
+                return response()->json(
+                    ['message' => 'Kode akses ini bukan untuk jenis pengguna yang dipilih.'],
+                    422
+                );
+            }
+
             // Foto opsional; disimpan sama seperti ProfilController::uploadFoto
             // (disimpan setelah kode lolos cek, supaya tidak ada file nyasar)
             $pathFoto = null;
@@ -87,21 +119,41 @@ class AuthController extends Controller
                 $pathFoto = $request->file('foto')->store('foto-profil', 'public');
             }
 
+            // Data dasar: sama untuk semua jenis pengguna
             // Role dan status ditentukan server, bukan dari input pengguna
-            $anggota = Anggota::create([
+            $data = [
                 'nama'           => trim($request->nama),
                 'username'       => $email,
                 'email'          => $email,
                 'password'       => $request->password,
-                'jabatan'        => $staf ? 'Staf Sekretariat' : ($request->jabatan ?: 'Anggota'),
-                'jenis_pengguna' => $request->jenis_pengguna,
-                'fraksi_id'      => $request->fraksi_id,
-                'komisi_id'      => $request->komisi_id,
-                'dapil_id'       => $request->dapil_id,
+                'jenis_pengguna' => $jenis,
                 'foto'           => $pathFoto,
                 'role'           => 'anggota',
                 'status'         => 'aktif',
-            ]);
+                // Default kosong, diisi sesuai jenis di bawah
+                'jabatan'        => null,
+                'bagian'         => null,
+                'fraksi_id'      => null,
+                'komisi_id'      => null,
+                'dapil_id'       => null,
+            ];
+
+            // Isian dibedakan per jenis pengguna
+            if ($jenis === 'staf') {
+                $data['jabatan'] = 'Staf Sekretariat';
+                $data['bagian']  = trim($request->bagian);
+            } elseif ($jenis === 'anggota') {
+                $data['jabatan']   = 'Anggota';
+                $data['fraksi_id'] = $request->fraksi_id;
+                $data['komisi_id'] = $request->komisi_id;
+                $data['dapil_id']  = $request->dapil_id;
+            } elseif ($jenis === 'pimpinan') {
+                $data['jabatan']   = $request->jabatan; // Ketua / Wakil Ketua
+                $data['fraksi_id'] = $request->fraksi_id;
+                $data['dapil_id']  = $request->dapil_id;
+            }
+
+            $anggota = Anggota::create($data);
 
             // Kunci kode: terpakai oleh akun ini
             $kode->update([
@@ -238,6 +290,7 @@ class AuthController extends Controller
             'email' => $a->email,
             'nomor_anggota' => $a->nomor_anggota,
             'jabatan' => $a->jabatan,
+            'bagian' => $a->bagian,
             'jenis_pengguna' => $a->jenis_pengguna,
             'fraksi' => $a->fraksi->nama ?? '-',
             'dapil' => $a->dapil->nama ?? '-',

@@ -12,6 +12,7 @@ class Anggota extends Authenticatable
     protected $table = 'anggotas';
     protected $fillable = [
         'nama', 'username', 'password', 'kode_aktivasi', 'jabatan', 'jabatan_fraksi',
+        'bagian',
         'fraksi_id', 'dapil_id', 'komisi_id', 'role',
         'email', 'nomor_anggota', 'jenis_pengguna', 'status', 'foto',
     ];
