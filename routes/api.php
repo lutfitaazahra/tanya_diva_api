@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\InformasiController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\ChatHistoryController;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 // Tanpa login
@@ -21,6 +22,25 @@ Route::get('/informasi/{id}', [InformasiController::class, 'show'])->middleware(
 // Lupa kata sandi (kode OTP lewat email)
 Route::post('/lupa-password', [PasswordResetController::class, 'kirimOtp'])->middleware('throttle:3,1');
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1');
+
+// Scraping berita Setwan (dipanggil layanan cron luar tiap pagi).
+// Hanya jalan kalau kode di alamat cocok dengan CRON_TOKEN; selain itu 404.
+Route::get('/cron/ambil-berita/{token}', function (string $token) {
+    $rahasia = (string) env('CRON_TOKEN');
+
+    if ($rahasia === '' || ! hash_equals($rahasia, $token)) {
+        abort(404);
+    }
+
+    set_time_limit(120);
+
+    $kode = Artisan::call('setwan:ambil', ['--halaman' => 3]);
+
+    return response()->json([
+        'kode' => $kode,
+        'output' => trim(Artisan::output()),
+    ]);
+})->middleware('throttle:6,1');
 
 // Wajib login
 Route::middleware('auth:sanctum')->group(function () {
