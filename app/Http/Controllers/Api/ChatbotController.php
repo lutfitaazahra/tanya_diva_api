@@ -52,7 +52,7 @@ class ChatbotController extends Controller
             return null;
         }
 
-        $model = config('services.gemini.model', 'gemini-2.5-flash');
+        $model = config('services.gemini.model', 'gemini-3.5-flash-lite');
 
         try {
             $response = Http::timeout(30)
