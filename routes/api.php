@@ -6,14 +6,31 @@ use App\Http\Controllers\Api\InformasiController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\ChatHistoryController;
+use App\Models\KodeAkses;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 // Tanpa login
 Route::get('/opsi', [AuthController::class, 'opsi'])->middleware('throttle:60,1');
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/aktivasi', [AuthController::class, 'aktivasi'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+// Khusus masa pengujian: kode akses otomatis
+Route::get('/kode-uji', function (Request $request) {
+    abort_unless(config('services.kode_uji') === true, 404);
+
+    $data = $request->validate(['jenis' => 'required|in:staf,anggota,pimpinan']);
+
+    $kode = KodeAkses::forceCreate([
+        'kode'  => strtoupper(Str::random(8)),
+        'jenis' => $data['jenis'],
+    ]);
+
+    return response()->json(['kode' => $kode->kode]);
+})->middleware('throttle:5,1');
 
 // Informasi DPRD (publik, bisa dilihat tanpa login)
 Route::get('/informasi', [InformasiController::class, 'index'])->middleware('throttle:60,1');
@@ -23,7 +40,7 @@ Route::get('/informasi/{id}', [InformasiController::class, 'show'])->middleware(
 Route::post('/lupa-password', [PasswordResetController::class, 'kirimOtp'])->middleware('throttle:3,1');
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1');
 
-// Scraping berita Setwan (dipanggil layanan cron luar tiap pagi).
+// Scraping berita Setwan (dipanggil layanan cron luar).
 // Hanya jalan kalau kode di alamat cocok dengan CRON_TOKEN; selain itu 404.
 Route::get('/cron/ambil-berita/{token}', function (string $token) {
     $rahasia = (string) config('services.cron.token');
