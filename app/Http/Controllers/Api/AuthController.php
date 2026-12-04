@@ -298,7 +298,7 @@ class AuthController extends Controller
             'fraksi_id' => $a->fraksi_id,
             'dapil_id' => $a->dapil_id,
             'komisi_id' => $a->komisi_id,
-            'foto_url' => $a->foto ? asset('storage/' . $a->foto) : null,
+            'foto_url' => $a->foto ? asset('media/' . $a->foto) : null,
             'role' => $a->role ?? 'anggota',
             'status' => $a->status ?? 'aktif',
         ];
