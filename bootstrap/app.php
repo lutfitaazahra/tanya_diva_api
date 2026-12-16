@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminOnly::class,
+            'admin.web' => \App\Http\Middleware\AdminWeb::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
