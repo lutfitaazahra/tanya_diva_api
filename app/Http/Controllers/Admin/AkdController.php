@@ -11,10 +11,10 @@ class AkdController extends Controller
     public function index()
     {
         $akd = DB::table('komisis')
-            ->leftJoin('anggotas', 'anggotas.komisi_id', '=', 'komisis.id')
+            ->leftJoin('anggota_akd', 'anggota_akd.komisi_id', '=', 'komisis.id')
             ->groupBy('komisis.id', 'komisis.nama')
             ->orderBy('komisis.nama')
-            ->select('komisis.id', 'komisis.nama', DB::raw('COUNT(anggotas.id) as jumlah_anggota'))
+            ->select('komisis.id', 'komisis.nama', DB::raw('COUNT(anggota_akd.id) as jumlah_anggota'))
             ->get();
 
         return view('admin.akd.index', compact('akd'));
@@ -51,7 +51,10 @@ class AkdController extends Controller
     {
         abort_unless(DB::table('komisis')->where('id', $id)->exists(), 404);
 
-        $dipakai = DB::table('anggotas')->where('komisi_id', $id)->count();
+        $dipakai = DB::table('anggotas')->where('komisi_id', $id)->pluck('id')
+            ->merge(DB::table('anggota_akd')->where('komisi_id', $id)->pluck('anggota_id'))
+            ->unique()
+            ->count();
 
         if ($dipakai > 0) {
             return redirect()->route('admin.akd.index')

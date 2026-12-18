@@ -30,12 +30,13 @@
             background: var(--biru-muda);
             border-bottom: 1px solid #C5D8EE;
         }
-        .bar .kiri { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+        .bar .kiri { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
         .bar .merek {
             display: flex;
             align-items: center;
             gap: 10px;
             text-decoration: none;
+            margin-right: 16px;
         }
         .bar .merek img {
             width: 48px;
@@ -59,6 +60,12 @@
         }
         .bar a.menu:hover { background: #C5D8EE; }
         .bar a.menu.aktif { background: var(--biru-tua); color: #ffffff; }
+        .bar .pisah {
+            width: 1px;
+            height: 22px;
+            background: #B5CBE3;
+            margin: 0 10px;
+        }
         .bar form { margin: 0; }
         .btn-keluar {
             padding: 8px 14px;
@@ -99,25 +106,36 @@
                 <img src="{{ asset('images/logo.png') }}" alt="Logo Tanya DIVA">
                 <span>Panel Admin</span>
             </a>
+
             <a class="menu {{ request()->routeIs('admin.dashboard') ? 'aktif' : '' }}"
                href="{{ route('admin.dashboard') }}">Dashboard</a>
+
+            <span class="pisah"></span>
+
             <a class="menu {{ request()->routeIs('admin.anggota.*') ? 'aktif' : '' }}"
                href="{{ route('admin.anggota.index') }}">Anggota DPRD</a>
             <a class="menu {{ request()->routeIs('admin.akd.*') ? 'aktif' : '' }}"
-               href="{{ route('admin.akd.index') }}">AKD</a>
+               href="{{ route('admin.akd.index') }}">Alat Kelengkapan Dewan</a>
+            <a class="menu {{ request()->routeIs('admin.fraksi-dapil.*') ? 'aktif' : '' }}"
+               href="{{ route('admin.fraksi-dapil.index') }}">Fraksi &amp; Dapil</a>
+
+            <span class="pisah"></span>
+
             <a class="menu {{ $grupAktif === 'pengumuman' ? 'aktif' : '' }}"
                href="{{ route('admin.informasi.index', ['kategori' => 'pengumuman']) }}">Pengumuman</a>
             <a class="menu {{ $grupAktif === 'panduan-faq' ? 'aktif' : '' }}"
                href="{{ route('admin.informasi.index', ['kategori' => 'panduan-faq']) }}">Panduan &amp; FAQ</a>
             <a class="menu {{ $grupAktif === 'profil' ? 'aktif' : '' }}"
                href="{{ route('admin.informasi.index', ['kategori' => 'profil']) }}">Profil Sekretariat</a>
-            <a class="menu {{ request()->routeIs('admin.kode-akses.*') ? 'aktif' : '' }}"
-               href="{{ route('admin.kode-akses.index') }}">Kode Akses</a>
+
+            <span class="pisah"></span>
+
             <a class="menu {{ request()->routeIs('admin.pengguna.*') ? 'aktif' : '' }}"
                href="{{ route('admin.pengguna.index') }}">Pengguna</a>
-            <a class="menu {{ request()->routeIs('admin.fraksi-dapil.*') ? 'aktif' : '' }}"
-               href="{{ route('admin.fraksi-dapil.index') }}">Fraksi &amp; Dapil</a>
+            <a class="menu {{ request()->routeIs('admin.kode-akses.*') ? 'aktif' : '' }}"
+               href="{{ route('admin.kode-akses.index') }}">Kode Akses</a>
         </div>
+
         <form method="POST" action="{{ route('admin.logout') }}">
             @csrf
             <button type="submit" class="btn-keluar">Keluar</button>

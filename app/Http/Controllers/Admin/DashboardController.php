@@ -18,12 +18,14 @@ class DashboardController extends Controller
         $perJenis = (clone $pengguna)
             ->selectRaw('jenis_pengguna, count(*) as total')
             ->groupBy('jenis_pengguna')
-            ->pluck('total', 'jenis_pengguna');
+            ->pluck('total', 'jenis_pengguna')
+            ->toArray();
 
         $perStatus = (clone $pengguna)
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')
-            ->pluck('total', 'status');
+            ->pluck('total', 'status')
+            ->toArray();
 
         // Akun yang benar-benar registrasi lewat aplikasi (punya email)
         $terdaftar = Anggota::where('role', '!=', 'admin')

@@ -59,7 +59,7 @@ class AmbilProfilSetwan extends Command
         }
 
         if ($path) {
-            if (! preg_match('#^[a-z0-9\-]+(/[a-z0-9\-]+)*$#', $path)) {
+            if (! preg_match('#^[a-zA-Z0-9_\-]+(/[a-zA-Z0-9_\-]+)*$#', $path)) {
                 $this->error('Path hanya boleh huruf kecil, angka, tanda minus, dan garis miring, contoh: cari-fraksi/8');
                 return self::FAILURE;
             }
@@ -239,7 +239,7 @@ class AmbilProfilSetwan extends Command
     private function adalahJabatan(string $namaTag, string $teks): bool
     {
         return in_array($namaTag, ['h3', 'h4', 'h5', 'h6'], true)
-            && preg_match('/^(ketua|wakil ketua|sekretaris|bendahara|anggota)(\s+[ivx0-9]+)?$/iu', $teks) === 1;
+            && preg_match('/^(ketua|wakil ketua|sekretaris|bendahara|anggota)(\s+[ivx0-9]+)?(\s*\/\s*(bukan\s+)?anggota)?$/iu', $teks) === 1;
     }
 
     /**

@@ -1,164 +1,145 @@
 @extends('admin.layouts.app')
-
 @section('judul', 'Dashboard')
 
 @push('gaya')
-    <style>
-        .sapaan {
-            padding: 24px 28px; margin-bottom: 20px; border-radius: 16px; color: #ffffff;
-            background: linear-gradient(135deg, var(--biru-tua), #6f9fd0);
-        }
-        .sapaan h1 { margin: 0 0 4px; font-size: 24px; color: #ffffff; }
-        .sapaan p { margin: 0; font-size: 14px; opacity: 0.9; }
-        .kotak { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
-        .kotak.terakhir { margin-bottom: 28px; }
-        .kartu {
-            padding: 20px; background: #ffffff; border: 1px solid var(--krem-tua); border-radius: 16px;
-            box-shadow: 0 2px 12px rgba(59, 95, 138, 0.08); transition: transform .2s, box-shadow .2s;
-        }
-        .kartu:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(59, 95, 138, 0.16); }
-        .kartu .label { margin: 0 0 12px; color: var(--teks-redup); font-size: 13px; font-weight: 600; }
-        .kartu .angka { margin: 0; font-size: 44px; font-weight: 700; color: var(--biru-tua); line-height: 1.1; }
-        .kartu .ket { margin: 4px 0 0; font-size: 13px; color: var(--teks-redup); }
-        .kartu.sorot { border-left: 5px solid var(--biru-tua); }
-        .baris { margin-bottom: 10px; font-size: 14px; text-transform: capitalize; }
-        .baris div { display: flex; justify-content: space-between; margin-bottom: 4px; }
-        .baris strong { color: var(--biru-tua); }
-        .jalur { height: 8px; background: var(--biru-muda); border-radius: 99px; overflow: hidden; }
-        .isi-jalur { display: block; height: 100%; background: var(--biru-tua); border-radius: 99px; }
-        .judul-tabel { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .judul-tabel h2 { margin: 0; font-size: 18px; color: var(--biru-tua); }
-        .judul-tabel a { font-size: 14px; font-weight: 600; color: var(--biru-tua); text-decoration: none; }
-        .bungkus {
-            overflow-x: auto; background: #ffffff; border: 1px solid var(--krem-tua); border-radius: 16px;
-            box-shadow: 0 2px 12px rgba(59, 95, 138, 0.08);
-        }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 12px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--krem-tua); }
-        th { background: var(--biru-muda); color: var(--biru-tua); font-weight: 600; white-space: nowrap; }
-        tbody tr:hover { background: var(--krem); }
-        tr:last-child td { border-bottom: 0; }
-        .orang { display: flex; align-items: center; gap: 10px; }
-        .avatar {
-            flex: 0 0 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
-            background: var(--biru-muda); color: var(--biru-tua); font-weight: 700;
-        }
-        .lencana {
-            display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
-            text-transform: capitalize; background: var(--biru-muda); color: var(--biru-tua);
-        }
-        .lencana.aktif { background: #dcf5e4; color: #1e7a41; }
-        .tgl { white-space: nowrap; color: var(--teks-redup); }
-        .kosong { padding: 20px; text-align: center; color: var(--teks-redup); }
-    </style>
+<style>
+    .hello h2 { margin: 0 0 4px; font-size: 24px; color: var(--biru-tua); }
+    .hello p { margin: 0 0 20px; color: var(--teks-redup); font-size: 14px; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat { background: #fff; border-radius: 12px; padding: 16px; border: 1px solid var(--krem-tua); position: relative; }
+    .stat .icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 10px; }
+    .stat .label { font-size: 13px; color: var(--teks-redup); font-weight: 600; }
+    .stat .value { font-size: 30px; font-weight: 700; color: var(--biru-tua); margin: 2px 0; }
+    .stat .foot { font-size: 12px; color: var(--teks-redup); }
+
+    .bg-green  { background: #DDEFE3; }
+    .bg-cyan   { background: #D6EEF2; }
+    .bg-purple { background: #E6DFF4; }
+    .bg-orange { background: #FBE6D0; }
+    .bg-blue   { background: var(--biru-muda); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .panel { background: #fff; border-radius: 12px; border: 1px solid var(--krem-tua); overflow: hidden; }
+    .panel-head { padding: 14px 18px; }
+    .panel-head h3 { margin: 0; font-size: 16px; color: var(--biru-tua); display: flex; justify-content: space-between; align-items: center; }
+    .panel-head p { margin: 2px 0 0; font-size: 12px; color: var(--teks-redup); }
+    .panel-head .link-more { font-size: 13px; font-weight: 600; text-decoration: none; color: var(--biru-tua) !important; }
+    .panel-body { padding: 16px 18px; }
+
+    .bar-row { margin-bottom: 14px; }
+    .bar-row .top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+    .bar-row .track { background: var(--krem-tua); border-radius: 999px; height: 10px; overflow: hidden; }
+    .bar-row .track span { display: block; height: 100%; background: var(--biru); border-radius: 999px; }
+
+    .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; padding: 10px 12px; background: var(--krem); color: var(--teks-redup); font-size: 13px; }
+    .tbl td { padding: 10px 12px; border-top: 1px solid var(--krem-tua); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-blue  { background: var(--biru-muda); color: var(--biru-tua); }
+    .badge-green { background: #DDEFE3; color: #2F6B45; }
+</style>
 @endpush
 
 @section('isi')
-    <div class="sapaan">
-        <h1>Halo, Admin 👋</h1>
-        <p>Ringkasan Tanya DIVA, {{ now()->locale('id')->translatedFormat('l, d F Y') }}</p>
+<div class="hello">
+    <h2>Halo, Admin 👋</h2>
+    <p>Ringkasan Tanya DIVA, {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</p>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <div class="icon bg-green">📱</div>
+        <div class="label">Akun Registrasi</div>
+        <div class="value">{{ $totalTerdaftar }}</div>
+        <div class="foot">Akun yang mendaftar lewat aplikasi</div>
     </div>
-
-    {{-- Ringkasan akun yang registrasi lewat aplikasi --}}
-    <div class="kotak">
-        <div class="kartu sorot">
-            <p class="label">📲 Akun Registrasi</p>
-            <p class="angka">{{ $totalTerdaftar ?? 0 }}</p>
-            <p class="ket">akun yang mendaftar lewat aplikasi</p>
-        </div>
-
-        <div class="kartu">
-            <p class="label">🆕 Registrasi Hari Ini</p>
-            <p class="angka">{{ $hariIni ?? 0 }}</p>
-            <p class="ket">akun baru hari ini</p>
-        </div>
-
-        <div class="kartu">
-            <p class="label">📅 7 Hari Terakhir</p>
-            <p class="angka">{{ $minggu ?? 0 }}</p>
-            <p class="ket">akun baru dalam seminggu</p>
-        </div>
+    <div class="stat">
+        <div class="icon bg-cyan">🆕</div>
+        <div class="label">Registrasi Hari Ini</div>
+        <div class="value">{{ $hariIni }}</div>
+        <div class="foot">Akun baru hari ini</div>
     </div>
+    <div class="stat">
+        <div class="icon bg-purple">📅</div>
+        <div class="label">7 Hari Terakhir</div>
+        <div class="value">{{ $minggu }}</div>
+        <div class="foot">Akun baru dalam seminggu</div>
+    </div>
+    <div class="stat">
+        <div class="icon bg-orange">👥</div>
+        <div class="label">Total Data Pengguna</div>
+        <div class="value">{{ $total }}</div>
+        <div class="foot">Anggota DPRD + akun registrasi</div>
+    </div>
+</div>
 
-    {{-- Ringkasan seluruh data pengguna --}}
-    <div class="kotak terakhir">
-        <div class="kartu">
-            <p class="label">👥 Total Data Pengguna</p>
-            <p class="angka">{{ $total }}</p>
-            <p class="ket">anggota DPRD + akun registrasi</p>
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-head bg-cyan">
+            <h3>Berdasarkan Jenis Pengguna</h3>
+            <p>Sebaran anggota, staf, dan pimpinan</p>
         </div>
-
-        <div class="kartu">
-            <p class="label">🏷️ Berdasarkan Jenis Pengguna</p>
-            @forelse ($perJenis as $jenis => $jumlah)
-                <div class="baris">
-                    <div><span>{{ $jenis ?: 'Belum diisi' }}</span><strong>{{ $jumlah }}</strong></div>
-                    <span class="jalur" style="display:block">
-                        <span class="isi-jalur" style="width: {{ $total ? round($jumlah / $total * 100) : 0 }}%"></span>
-                    </span>
+        <div class="panel-body">
+            @php $maxJenis = max(array_merge([1], array_values((array) $perJenis))); @endphp
+            @foreach($perJenis as $nama => $jml)
+                <div class="bar-row">
+                    <div class="top"><span>{{ $nama }}</span><b>{{ $jml }}</b></div>
+                    <div class="track"><span style="width: {{ ($jml / $maxJenis) * 100 }}%"></span></div>
                 </div>
-            @empty
-                <div class="baris">Belum ada data</div>
-            @endforelse
+            @endforeach
         </div>
+    </div>
 
-        <div class="kartu">
-            <p class="label">✅ Berdasarkan Status</p>
-            @forelse ($perStatus as $status => $jumlah)
-                <div class="baris">
-                    <div><span>{{ $status ?: 'Belum diisi' }}</span><strong>{{ $jumlah }}</strong></div>
-                    <span class="jalur" style="display:block">
-                        <span class="isi-jalur" style="width: {{ $total ? round($jumlah / $total * 100) : 0 }}%"></span>
-                    </span>
+    <div class="panel">
+        <div class="panel-head bg-green">
+            <h3>Berdasarkan Status</h3>
+            <p>Status akun pengguna</p>
+        </div>
+        <div class="panel-body">
+            @php $maxStatus = max(array_merge([1], array_values((array) $perStatus))); @endphp
+            @foreach($perStatus as $nama => $jml)
+                <div class="bar-row">
+                    <div class="top"><span>{{ $nama }}</span><b>{{ $jml }}</b></div>
+                    <div class="track"><span style="width: {{ ($jml / $maxStatus) * 100 }}%"></span></div>
                 </div>
-            @empty
-                <div class="baris">Belum ada data</div>
-            @endforelse
+            @endforeach
         </div>
     </div>
+</div>
 
-    <div class="judul-tabel">
-        <h2>Akun Registrasi Terbaru</h2>
-        @if (Route::has('admin.pengguna.index'))
-            <a href="{{ route('admin.pengguna.index') }}">Lihat semua →</a>
-        @endif
+<div class="panel" style="margin-top:24px">
+    <div class="panel-head bg-blue">
+        <h3>Akun Registrasi Terbaru
+            <a href="{{ route('admin.pengguna.index') }}" class="link-more">Lihat semua →</a>
+        </h3>
+        <p>Akun yang baru mendaftar lewat aplikasi</p>
     </div>
-
-    <div class="bungkus">
-        <table>
-            <thead>
-                <tr>
-                    <th>Nama</th>
-                    <th>Email</th>
-                    <th>Jenis</th>
-                    <th>Status</th>
-                    @if ($adaTanggal ?? false)
-                        <th>Terdaftar</th>
-                    @endif
-                </tr>
-            </thead>
+    <div class="panel-body">
+        <div style="overflow-x:auto">
+        <table class="tbl">
+            <thead><tr><th>Nama</th><th>Email</th><th>Jenis</th><th>Status</th><th>Terdaftar</th></tr></thead>
             <tbody>
-                @forelse ($terbaru as $p)
-                    <tr>
-                        <td>
-                            <div class="orang">
-                                <span class="avatar">{{ mb_strtoupper(mb_substr($p->nama ?? '?', 0, 1)) }}</span>
-                                {{ $p->nama }}
-                            </div>
-                        </td>
-                        <td>{{ $p->email ?: '-' }}</td>
-                        <td><span class="lencana">{{ $p->jenis_pengguna ?: '-' }}</span></td>
-                        <td><span class="lencana {{ $p->status === 'aktif' ? 'aktif' : '' }}">{{ $p->status ?: '-' }}</span></td>
-                        @if ($adaTanggal ?? false)
-                            <td class="tgl">
-                                {{ $p->created_at ? \Carbon\Carbon::parse($p->created_at)->locale('id')->translatedFormat('d M Y, H:i') : '-' }}
-                            </td>
+            @forelse($terbaru as $u)
+                <tr>
+                    <td>{{ $u->nama }}</td>
+                    <td>{{ $u->email }}</td>
+                    <td><span class="badge badge-blue">{{ ucfirst($u->jenis_pengguna ?? '-') }}</span></td>
+                    <td><span class="badge badge-green">{{ ucfirst($u->status ?? 'aktif') }}</span></td>
+                    <td>
+                        @if($adaTanggal && $u->created_at)
+                            {{ \Carbon\Carbon::parse($u->created_at)->locale('id')->translatedFormat('d M Y, H:i') }}
+                        @else
+                            -
                         @endif
-                    </tr>
-                @empty
-                    <tr><td colspan="{{ ($adaTanggal ?? false) ? 5 : 4 }}" class="kosong">Belum ada akun yang registrasi.</td></tr>
-                @endforelse
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="5" style="text-align:center;color:#999">Belum ada registrasi</td></tr>
+            @endforelse
             </tbody>
         </table>
+        </div>
     </div>
+</div>
 @endsection
