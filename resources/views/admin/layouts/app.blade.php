@@ -193,6 +193,8 @@
                href="{{ route('admin.pengguna.index') }}">Pengguna</a>
             <a class="menu {{ request()->routeIs('admin.kode-akses.*') ? 'aktif' : '' }}"
                href="{{ route('admin.kode-akses.index') }}">Kode Akses</a>
+            <a class="menu {{ request()->routeIs('admin.laporan-masalah.*') ? 'aktif' : '' }}"
+               href="{{ route('admin.laporan-masalah.index') }}">Laporan Masalah</a>
         </nav>
 
         <div class="bawah">

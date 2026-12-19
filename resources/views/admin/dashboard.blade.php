@@ -18,6 +18,7 @@
     .bg-purple { background: #E6DFF4; }
     .bg-orange { background: #FBE6D0; }
     .bg-blue   { background: var(--biru-muda); }
+    .bg-red    { background: #F8D9D6; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
     .panel { background: #fff; border-radius: 12px; border: 1px solid var(--krem-tua); overflow: hidden; }
@@ -36,8 +37,22 @@
     .tbl th { text-align: left; padding: 10px 12px; background: var(--krem); color: var(--teks-redup); font-size: 13px; }
     .tbl td { padding: 10px 12px; border-top: 1px solid var(--krem-tua); }
     .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .badge-blue  { background: var(--biru-muda); color: var(--biru-tua); }
-    .badge-green { background: #DDEFE3; color: #2F6B45; }
+    .badge-blue   { background: var(--biru-muda); color: var(--biru-tua); }
+    .badge-green  { background: #DDEFE3; color: #2F6B45; }
+    .badge-red    { background: #F8D9D6; color: #9B2C23; }
+    .badge-gray   { background: var(--krem-tua); color: var(--teks-redup); }
+    .badge-orange { background: #FBE6D0; color: #9A5B12; }
+
+    .sys-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--krem-tua); font-size: 14px; }
+    .sys-row:last-child { border-bottom: 0; }
+    .sys-row .nama { font-weight: 600; color: var(--biru-tua); }
+    .sys-row .ket { font-size: 12px; color: var(--teks-redup); margin-top: 2px; }
+    .sys-row .kanan { text-align: right; }
+
+    .kode-angka { display: flex; gap: 12px; margin-bottom: 16px; }
+    .kode-angka div { flex: 1; background: var(--krem); border-radius: 10px; padding: 10px 12px; text-align: center; }
+    .kode-angka b { display: block; font-size: 22px; color: var(--biru-tua); }
+    .kode-angka span { font-size: 12px; color: var(--teks-redup); }
 </style>
 @endpush
 
@@ -73,6 +88,139 @@
         <div class="foot">Anggota DPRD + akun registrasi</div>
     </div>
 </div>
+
+{{-- Status Sistem + Kode Akses --}}
+<div class="grid-2" style="margin-bottom:24px">
+    <div class="panel">
+        <div class="panel-head bg-purple">
+            <h3>Status Sistem
+                <a href="{{ route('admin.sinkronisasi.index') }}" class="link-more">Sinkronisasi →</a>
+            </h3>
+            <p>Kondisi server dan pengambilan data Setwan</p>
+        </div>
+        <div class="panel-body">
+            <div class="sys-row">
+                <div><div class="nama">Database</div><div class="ket">Koneksi ke server data</div></div>
+                <div class="kanan">
+                    @if($sistem['db'])
+                        <span class="badge badge-green">Terhubung</span>
+                    @else
+                        <span class="badge badge-red">Terputus</span>
+                    @endif
+                </div>
+            </div>
+
+            @foreach(['berita' => 'Sinkronisasi Berita', 'profil' => 'Sinkronisasi Profil'] as $kunci => $judul)
+                @php $log = $sistem[$kunci]; @endphp
+                <div class="sys-row">
+                    <div>
+                        <div class="nama">{{ $judul }}</div>
+                        <div class="ket">
+                            @if($log)
+                                {{ \Carbon\Carbon::parse($log->created_at)->locale('id')->translatedFormat('d M Y, H:i') }}
+                                · {{ $log->sumber === 'cron' ? 'otomatis' : 'manual' }}
+                            @else
+                                Belum ada catatan
+                            @endif
+                        </div>
+                    </div>
+                    <div class="kanan">
+                        @if(! $log)
+                            <span class="badge badge-gray">Belum tercatat</span>
+                        @elseif($log->berhasil)
+                            <span class="badge badge-green">Berhasil</span>
+                        @else
+                            <span class="badge badge-red">Gagal</span>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+
+            <div class="sys-row">
+                <div>
+                    <div class="nama">Gagal 24 jam terakhir</div>
+                    <div class="ket">
+                        Data informasi terakhir diubah:
+                        @if($sistem['dataTerakhir'])
+                            {{ \Carbon\Carbon::parse($sistem['dataTerakhir'])->locale('id')->translatedFormat('d M Y, H:i') }}
+                        @else
+                            -
+                        @endif
+                    </div>
+                </div>
+                <div class="kanan">
+                    <span class="badge {{ $sistem['gagal24'] > 0 ? 'badge-red' : 'badge-green' }}">{{ $sistem['gagal24'] }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head bg-orange">
+            <h3>Kode Akses
+                <a href="{{ route('admin.kode-akses.index') }}" class="link-more">Kelola →</a>
+            </h3>
+            <p>Pemakaian kode pendaftaran pegawai</p>
+        </div>
+        <div class="panel-body">
+            <div class="kode-angka">
+                <div><b>{{ $kodeAkses['total'] }}</b><span>Total</span></div>
+                <div><b>{{ $kodeAkses['terpakai'] }}</b><span>Terpakai</span></div>
+                <div><b>{{ $kodeAkses['bebas'] }}</b><span>Sisa</span></div>
+            </div>
+
+            @forelse($kodeAkses['perJenis'] as $baris)
+                @php $persen = $baris->total > 0 ? ($baris->terpakai / $baris->total) * 100 : 0; @endphp
+                <div class="bar-row">
+                    <div class="top">
+                        <span>{{ ucfirst($baris->jenis) }}</span>
+                        <b>{{ $baris->terpakai }} / {{ $baris->total }} terpakai</b>
+                    </div>
+                    <div class="track"><span style="width: {{ $persen }}%"></span></div>
+                </div>
+            @empty
+                <p style="color:#999;text-align:center;margin:0">Belum ada kode akses</p>
+            @endforelse
+        </div>
+    </div>
+</div>
+
+{{-- Laporan Masalah --}}
+@if($laporan['ada'])
+<div class="panel" style="margin-bottom:24px">
+    <div class="panel-head bg-red">
+        <h3>Laporan Masalah
+            <a href="{{ route('admin.laporan-masalah.index') }}" class="link-more">Lihat semua →</a>
+        </h3>
+        <p>Laporan error dan saran dari pengguna aplikasi</p>
+    </div>
+    <div class="panel-body">
+        <div class="kode-angka">
+            <div><b>{{ $laporan['baru'] }}</b><span>Baru</span></div>
+            <div><b>{{ $laporan['diproses'] }}</b><span>Diproses</span></div>
+            <div><b>{{ $laporan['selesai'] }}</b><span>Selesai</span></div>
+        </div>
+
+        @forelse($laporan['terbaru'] as $l)
+            <div class="sys-row">
+                <div>
+                    <div class="nama">{{ $l->judul }}</div>
+                    <div class="ket">
+                        {{ $l->nama_pelapor ?? 'Pengguna tidak dikenal' }}
+                        · {{ \Carbon\Carbon::parse($l->created_at)->locale('id')->translatedFormat('d M Y, H:i') }}
+                        · {{ ucfirst($l->kategori) }}
+                    </div>
+                </div>
+                <div class="kanan">
+                    <span class="badge {{ $l->status === 'baru' ? 'badge-red' : 'badge-orange' }}">{{ ucfirst($l->status) }}</span>
+                </div>
+            </div>
+        @empty
+            <p style="color:#999;text-align:center;margin:0">Tidak ada laporan yang menunggu</p>
+        @endforelse
+    </div>
+</div>
+@endif
 
 <div class="grid-2">
     <div class="panel">

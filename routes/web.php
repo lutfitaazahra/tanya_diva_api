@@ -7,8 +7,11 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FraksiDapilController;
 use App\Http\Controllers\Admin\InformasiController;
 use App\Http\Controllers\Admin\KodeAksesController;
+use App\Http\Controllers\Admin\LaporanMasalahController;
 use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Admin\SinkronisasiController;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -33,6 +36,19 @@ Route::get('/cron/setwan-ambil', function () {
     );
 
     $kode = Artisan::call('setwan:ambil');
+
+    try {
+        DB::table('log_sinkronisasi')->insert([
+            'jenis' => 'berita',
+            'sumber' => 'cron',
+            'berhasil' => $kode === 0,
+            'pesan' => mb_substr(trim(Artisan::output()), 0, 500),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    } catch (\Throwable $e) {
+        // pencatatan tidak boleh menggagalkan cron
+    }
 
     return response(
         $kode === 0 ? 'OK' : 'GAGAL',
@@ -126,6 +142,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::delete('kode-akses/{id}', [KodeAksesController::class, 'destroy'])
             ->name('kode-akses.destroy');
+
+        // Laporan Masalah
+        Route::get('laporan-masalah', [LaporanMasalahController::class, 'index'])
+            ->name('laporan-masalah.index');
+
+        Route::put('laporan-masalah/{id}', [LaporanMasalahController::class, 'update'])
+            ->whereNumber('id')
+            ->name('laporan-masalah.update');
+
+        Route::delete('laporan-masalah/{id}', [LaporanMasalahController::class, 'destroy'])
+            ->whereNumber('id')
+            ->name('laporan-masalah.destroy');
+
+        // Sinkronisasi Setwan
+        Route::get('sinkronisasi', [SinkronisasiController::class, 'index'])
+            ->name('sinkronisasi.index');
+
+        Route::post('sinkronisasi/{jenis}', [SinkronisasiController::class, 'jalankan'])
+            ->whereIn('jenis', ['berita', 'profil'])
+            ->name('sinkronisasi.jalankan');
 
         // Pengguna
         Route::get('pengguna', [PenggunaController::class, 'index'])

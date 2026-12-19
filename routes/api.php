@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatbotController;
 use App\Http\Controllers\Api\InformasiController;
+use App\Http\Controllers\Api\LaporanMasalahController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\ChatHistoryController;
@@ -71,4 +72,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/chatbot', [ChatbotController::class, 'tanya']);
     Route::get('/chat/history', [ChatHistoryController::class, 'index']);
     Route::delete('/chat/history', [ChatHistoryController::class, 'destroy']);
+
+    // Laporan masalah dari pengguna
+    Route::post('/laporan-masalah', [LaporanMasalahController::class, 'store'])
+        ->middleware('throttle:10,1,laporan');
+    Route::get('/laporan-masalah', [LaporanMasalahController::class, 'index']);
 });
