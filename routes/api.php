@@ -10,6 +10,7 @@ use App\Http\Controllers\ChatHistoryController;
 use App\Models\KodeAkses;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -53,10 +54,24 @@ Route::get('/cron/ambil-berita/{token}', function (string $token) {
     set_time_limit(120);
 
     $kode = Artisan::call('setwan:ambil', ['--halaman' => 3]);
+    $keluaran = trim(Artisan::output());
+
+    try {
+        DB::table('log_sinkronisasi')->insert([
+            'jenis' => 'berita',
+            'sumber' => 'cron',
+            'berhasil' => $kode === 0,
+            'pesan' => mb_substr($keluaran, 0, 500),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    } catch (\Throwable $e) {
+        // pencatatan tidak boleh menggagalkan cron
+    }
 
     return response()->json([
         'kode' => $kode,
-        'output' => trim(Artisan::output()),
+        'output' => $keluaran,
     ]);
 })->middleware('throttle:6,1,cron');
 
