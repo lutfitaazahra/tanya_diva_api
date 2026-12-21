@@ -24,7 +24,6 @@
 
     @error('nama') <div class="ak-err">{{ $message }}</div> @enderror
 
-
     <form method="POST" action="{{ route('admin.akd.store') }}" class="ak-baris">
         @csrf
         <div class="nama"><input type="text" name="nama" value="{{ old('nama') }}" placeholder="Nama AKD baru (misal: Komisi I)"></div>
@@ -40,9 +39,8 @@
                 <span class="ak-jml">{{ $item->jumlah_anggota }} anggota</span>
                 <button type="submit" class="ak-btn simpan">Simpan</button>
             </form>
-            <a href="{{ route('admin.akd.anggota.index', $item->id) }}" class="ak-btn simpan" style="text-decoration:none;">Anggota</a>
             <form method="POST" action="{{ route('admin.akd.destroy', $item->id) }}"
-                  onsubmit="return confirm('Hapus AKD {{ $item->nama }}?')">
+                  onsubmit="return confirm(@js('Hapus AKD ' . $item->nama . '?'))">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="ak-btn hapus">Hapus</button>
