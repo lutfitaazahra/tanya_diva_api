@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Anggota;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProfilController extends Controller
@@ -53,7 +54,7 @@ class ProfilController extends Controller
             $user->jabatan = $data['jabatan'];
         }
 
-        // Password otomatis di-hash oleh model, jangan di-hash lagi
+        // Password otomatis di-hash oleh model
         if (!empty($data['password'])) {
             $user->password = $data['password'];
         }
@@ -75,12 +76,20 @@ class ProfilController extends Controller
         ]);
 
         $user = $request->user();
+        $file = $request->file('foto');
+        $path = 'foto-profil/' . Str::random(40) . '.' . $file->extension();
+
+        DB::table('foto_profil')->insert([
+            'path' => $path,
+            'mime' => $file->getMimeType(),
+            'data' => base64_encode($file->get()),
+        ]);
 
         if ($user->foto) {
-            Storage::disk('public')->delete($user->foto);
+            DB::table('foto_profil')->where('path', $user->foto)->delete();
         }
 
-        $user->foto = $request->file('foto')->store('foto-profil', 'public');
+        $user->foto = $path;
         $user->save();
 
         return $this->balas($user, 'Foto profil diperbarui.');
@@ -91,12 +100,23 @@ class ProfilController extends Controller
         $user = $request->user();
 
         if ($user->foto) {
-            Storage::disk('public')->delete($user->foto);
+            DB::table('foto_profil')->where('path', $user->foto)->delete();
             $user->foto = null;
             $user->save();
         }
 
         return $this->balas($user, 'Foto profil dihapus.');
+    }
+
+    // Menampilkan foto dari database
+    public function media(string $path)
+    {
+        $foto = DB::table('foto_profil')->where('path', $path)->first();
+        abort_unless($foto, 404);
+
+        return response(base64_decode($foto->data))
+            ->header('Content-Type', $foto->mime)
+            ->header('Cache-Control', 'public, max-age=86400');
     }
 
     private function balas(Anggota $user, string $pesan)
@@ -125,7 +145,7 @@ class ProfilController extends Controller
             'fraksi_id'      => $a->fraksi_id,
             'dapil_id'       => $a->dapil_id,
             'komisi_id'      => $a->komisi_id,
-           'foto_url'       => $a->foto ? asset('media/' . $a->foto) : null,
+            'foto_url'       => $a->foto ? asset('media/' . $a->foto) : null,
             'role'           => $a->role ?? 'anggota',
             'status'         => $a->status ?? 'aktif',
         ];
